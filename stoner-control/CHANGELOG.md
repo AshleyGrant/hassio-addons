@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.126
+
+- BMPRO Connect now shows a switched-off climate zone with the mode it is set to, such as Heat. Before, the add-on reported every switched-off zone as Cool, so BMPRO Connect showed zones that were off as set to cooling.
+- BMPRO Connect now updates climate, tank heaters, Energy Management and the gateway versions on its About screen through the Cloud while the add-on is your RV's gateway. Before, only the lights updated through the Cloud, because the add-on left out values BMPRO Connect requires. The add-on now always sends those values, with BMPRO's own defaults for anything your RV hasn't reported yet.
+
 ## 1.0.125
 
 - The add-on's log no longer shows your RV's full Bluetooth address or your vehicle's full cloud ID, so the log is safe to share. A Bluetooth address now shows only its last two bytes, for example `XX:XX:XX:XX:12:34`, also inside BlueZ paths such as `/org/bluez/hci0/dev_XX_XX_XX_XX_12_34`. A cloud ID shows only its last four characters, for example `***b2e0`. That's still enough to tell lines apart. If you search the log for your node's full address, search for its last two bytes instead.
