@@ -189,6 +189,16 @@ or setpoint, or starting the generator. Readings that move on their own, such as
 voltages, temperatures and tanks, don't wake it. When the
 app stops cleanly, it tells the apps the RV's gateway is offline.
 
+When a phone or the web app dims a light through Appwrite, and the light is on,
+the app fades it to the new level over about a quarter of a second rather than
+jumping, so dragging a dimmer in an app looks smooth on the RV. A light that is
+off goes straight to the level. This is the same through the Firebase gateway.
+Brightness set from Home Assistant isn't faded. Any other write for a light
+that is fading ends its fade, and the newest action wins: Home Assistant's
+brightness or on/off, All Lights, a restore after a node reset, or switching the
+light on or off from an app. With `log_level: debug` each fade is logged, as in
+`Fading output 9 from 20% to 50%.`
+
 To see that it's working, look in the log. About once a minute the app writes a
 line like `Appwrite publish loop alive: last write 3s ago, 14 write(s) and 0
 failed publish(es) in the last 60s, dormant, 0 command(s) and 0 pulse(s)
@@ -358,6 +368,27 @@ the RV next connects, and they come back when you choose a cloud again.
 Everything is auto-discovered: as soon as the app connects and downloads
 the vehicle's `app.json`, HA will populate the entities.
 
+### Hardware your RV wasn't built with
+
+A model's `app.json` lists everything that model can have, options included,
+such as a second awning, a third air conditioner, a heat pump or a generator.
+The control node also records which options your RV was built with, and the app
+reads them each time it connects, before it tells Home Assistant about any
+entity. Anything your RV wasn't built with gets no entity, as in BMPRO's own
+apps and in BMPRO Connect, and *All Lights* follows only the lights your RV has.
+A zone whose heat pump isn't fitted offers no heat-source choice.
+
+If an earlier version of the app created an entity for something your RV wasn't
+built with, Home Assistant deletes it the next time the app connects. Every
+other entity keeps its entity ID and history.
+
+Until the app has read the options once, it shows everything `app.json` lists,
+except a climate zone that `app.json` gives no heat pump, furnace or air
+conditioner: like BMPRO's apps, it shows such a zone only once the options give
+it one of them. It keeps the options it last read in its `/data` folder, so a
+connection whose read fails, even after a restart, still shows your RV as built,
+in Home Assistant and in BMPRO Connect alike.
+
 While connected, the app re-reads every status from the node every 10
 seconds, as well as reporting changes the node sends. A missed update
 corrects itself within 10 seconds, in Home Assistant and in the cloud.
@@ -404,6 +435,25 @@ The bridge keeps itself connected without an add-on restart:
   Reconnect**, the add-on reconnects to the node, and the existing HA entities
   start updating again once it is back. Until then the vehicle's entities are
   unavailable, and the *BLE Connected* sensor shows the gap.
+- **The node resets while the link is down.** A node that resets comes back
+  with every light and switched output off and every climate zone off with its
+  fan on Low. When the add-on reconnects and finds the node like that, less
+  than 30 minutes after it last heard from it, it puts back the lights and
+  the dim levels of the dimmable ones, the climate zones (mode, fan,
+  setpoint, and the heat source in Heat; a zone that was off gets only its
+  fan speed, so it stays off), the water pump, the line water
+  heaters and the generator's auto-start as they were before the drop, and logs one warning with how many
+  it put back. It decides within about 45 seconds of the reconnect, usually
+  within seconds, reading the status up to three times and waiting up to 15
+  seconds for each; if it still can't read all of it, or you send
+  a command from Home Assistant or the Cloud before then, it puts nothing back.
+  A command you send while it puts things back stops it there, so your command
+  stands. Only the RV's Cloud gateway does this, so the add-on does it only while one
+  of its Cloud gateways runs: `cloud_backend` turns it on, and the Cloud
+  hasn't refused `cloud_email` and `cloud_password`. It never moves a slide-out,
+  awning or jacks, and never starts or stops the generator. It doesn't after
+  **Force BLE Reconnect** or a restart of the add-on, which forget what it saw.
+  Home Assistant may show everything off for a few seconds before the restore.
 - **MQTT broker.** The add-on connects to the broker before the vehicle, so
   once Home Assistant has the add-on's entities (after its first connection
   to the RV), *BLE Connected* shows off while it waits for the RV. If it can't find a broker yet (for example while the Mosquitto app is

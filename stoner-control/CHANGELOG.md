@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.127
+
+- While the add-on is your RV's Cloud gateway, it now sends the Cloud what BMPRO's own gateway sends, so BMPRO Connect shows more of your RV:
+  - the wall switch types and the features your RV's controller supports;
+  - a gasoline fuel tank as gas, not propane;
+  - each output channel's status on the Diagnostics screen;
+  - your RV's levelling, inverter status, the Go Power solar controller, load shedding and the Bluetooth extender's firmware version, where your RV has them;
+  - the RV-C faults of each air conditioner, water tank, inverter and load shedding unit.
+- Hardware your RV wasn't built with, such as an awning, air conditioner, heat pump or generator it doesn't have, no longer appears in Home Assistant or BMPRO Connect. The add-on removes any such entity it created before. Entity IDs of the hardware your RV has don't change.
+- If your RV's node resets while the add-on's Bluetooth link is down, the add-on now puts the lights, climate zones (including the fan speed of a zone that's off), water pump, line water heaters and generator auto-start back as they were. It does this only while one of its Cloud gateways is running, and only if the link was down less than 30 minutes. It never moves slide-outs, awnings or other motors, and never starts or stops the generator.
+- A light dimmed through the Cloud now fades smoothly to its new level instead of jumping, with `cloud_backend` set to `appwrite`, `firebase` or `both`.
+- After the Bluetooth link to your node drops, the add-on now waits 5 seconds between reconnect attempts for the first 5 minutes, and a minute between attempts after that. Before, it waited 5 minutes between attempts after the first 5 minutes.
+- The log now says how many of your RV's RV-C units (air conditioners, tanks, inverters, load shedding) answered their diagnostic read.
+
 ## 1.0.126
 
 - BMPRO Connect now shows a switched-off climate zone with the mode it is set to, such as Heat. Before, the add-on reported every switched-off zone as Cool, so BMPRO Connect showed zones that were off as set to cooling.
