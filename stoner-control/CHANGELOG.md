@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.128
+
+- After an All Lights, water heater or generator auto-start command from the Cloud, the add-on now reads your RV again at once, so the Cloud and Home Assistant show the result sooner.
+- When the Cloud refuses part of your RV's status, the add-on now tries that part again every 5 minutes instead of every second. While the Cloud answers with server errors, the add-on waits longer between tries and keeps telling the Cloud it's online.
+- When the Bluetooth link to your node drops and comes back, the add-on reconnects to the Cloud with fewer requests.
+- The add-on no longer rewrites a file in its data folder every 20 seconds while someone is watching your RV through the Cloud.
+
 ## 1.0.127
 
 - While the add-on is your RV's Cloud gateway, it now sends the Cloud what BMPRO's own gateway sends, so BMPRO Connect shows more of your RV:
