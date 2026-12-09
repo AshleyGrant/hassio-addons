@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.130
+
+- The **Reset Node** button moves from the RV device's configuration entities to its diagnostic entities. Its entity ID is unchanged, so automations and scripts that press it keep working. If Home Assistant still shows it under Configuration after the update, restart Home Assistant or reload the MQTT integration.
+
 ## 1.0.129
 
 - New **Reset Node** button, under the RV device's configuration entities, restarts your RV's control node over Bluetooth, as BMPRO Connect's Reset Node does. The node turns its lights and switched outputs off as it restarts; the add-on reconnects and, while it is your RV's Cloud gateway, puts your RV back as it was.

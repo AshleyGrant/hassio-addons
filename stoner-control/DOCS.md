@@ -353,7 +353,7 @@ Assistant shows it as On or Off.
 | Last successful Firebase publish | `sensor` (timestamp)         |
 | Force BLE reconnect              | `button`                     |
 | Force status refresh             | `button`                     |
-| Reset node                       | `button` (configuration)     |
+| Reset node                       | `button` (diagnostic)        |
 
 The four version sensors split the control node's software revision, which
 the RV device in Home Assistant shows whole as its firmware, such as
@@ -372,7 +372,7 @@ Connect's Reset Node does. The node turns every light and switched output off
 as it restarts and drops the Bluetooth link for a moment; the app reconnects
 and puts your RV back as it was (see [Connection recovery](#connection-recovery)),
 unless `node_reset_recovery` is `false`. If the node refuses the reset or
-doesn't answer, the app logs a warning. It's a configuration entity, so Home
+doesn't answer, the app logs a warning. It's a diagnostic entity, so Home
 Assistant leaves it off the dashboards it makes for you and doesn't expose it
 to Assist unless you choose to.
 
