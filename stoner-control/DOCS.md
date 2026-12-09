@@ -57,6 +57,7 @@ that the node was not in pairing mode when the app tried to connect.
 | `firebase_api_key`         | *(set by default)*  | Firebase web API key used for email/password sign-in. |
 | `firebase_app_cloud_id`    | `rvm_bmpro_connect` | Firestore app partition used under `apps/{appCloudId}/users/{uid}`. |
 | `log_level`                | `info`             | One of `trace`, `debug`, `info`, `warn`, `error`. |
+| `node_reset_recovery`      | `true`             | Set to `false` to stop the app putting your RV back after its control node resets (see [Connection recovery](#connection-recovery)). The app still notices the reset and says so in its log. Left unset, it stays on. |
 
 Only `device_identifier`, `mqtt_discovery_prefix`, `mqtt_base_topic`,
 `cloud_backend` and `log_level` appear on the app's **Configuration** tab by
@@ -352,6 +353,7 @@ Assistant shows it as On or Off.
 | Last successful Firebase publish | `sensor` (timestamp)         |
 | Force BLE reconnect              | `button`                     |
 | Force status refresh             | `button`                     |
+| Reset node                       | `button` (configuration)     |
 
 The four version sensors split the control node's software revision, which
 the RV device in Home Assistant shows whole as its firmware, such as
@@ -364,6 +366,15 @@ shows the node's serial number and hardware version.
 
 With `cloud_backend: none` the two Firebase publish sensors are removed when
 the RV next connects, and they come back when you choose a cloud again.
+
+**Reset Node** restarts the RV's control node over Bluetooth, as BMPRO
+Connect's Reset Node does. The node turns every light and switched output off
+as it restarts and drops the Bluetooth link for a moment; the app reconnects
+and puts your RV back as it was (see [Connection recovery](#connection-recovery)),
+unless `node_reset_recovery` is `false`. If the node refuses the reset or
+doesn't answer, the app logs a warning. It's a configuration entity, so Home
+Assistant leaves it off the dashboards it makes for you and doesn't expose it
+to Assist unless you choose to.
 
 Everything is auto-discovered: as soon as the app connects and downloads
 the vehicle's `app.json`, HA will populate the entities.
@@ -400,12 +411,13 @@ Home Assistant shows an entity as unavailable, rather than its last value,
 when the app can't reach what it reports on:
 
 - **The vehicle's entities** (every table above except *Vehicle
-  configuration* and *Diagnostics & control*) are unavailable while the app is stopped or has lost
+  configuration* and *Diagnostics & control*, plus **Reset Node**) are unavailable while the app is stopped or has lost
   the MQTT broker, and while the Bluetooth link to the RV is down or
   reconnecting. After a reconnect they come back once the app has read the
   node again and can send it commands, a few seconds after *BLE Connected*
   turns on.
-- **The vehicle configuration and diagnostics entities** are unavailable only
+- **The vehicle configuration and diagnostics entities**, other than
+  **Reset Node**, are unavailable only
   while the app is stopped or has lost the broker. They work without the
   Bluetooth link, so *BLE Connected* shows off and **Force BLE Reconnect**
   can still be pressed while the RV is out of reach.
@@ -435,7 +447,7 @@ The bridge keeps itself connected without an add-on restart:
   Reconnect**, the add-on reconnects to the node, and the existing HA entities
   start updating again once it is back. Until then the vehicle's entities are
   unavailable, and the *BLE Connected* sensor shows the gap.
-- **The node resets while the link is down.** A node that resets comes back
+- **The node resets.** A node that resets drops the Bluetooth link and comes back
   with every light and switched output off and every climate zone off with its
   fan on Low. When the add-on reconnects and finds the node like that, less
   than 30 minutes after it last heard from it, it puts back the lights and
@@ -454,6 +466,10 @@ The bridge keeps itself connected without an add-on restart:
   awning or jacks, and never starts or stops the generator. It doesn't after
   **Force BLE Reconnect** or a restart of the add-on, which forget what it saw.
   Home Assistant may show everything off for a few seconds before the restore.
+  A reset you ask for, with **Reset Node** or from BMPRO Connect or the phone
+  app, is put back the same way. To turn all of this off, set
+  `node_reset_recovery` to `false`: the add-on then only logs that the node
+  reset.
 - **MQTT broker.** The add-on connects to the broker before the vehicle, so
   once Home Assistant has the add-on's entities (after its first connection
   to the RV), *BLE Connected* shows off while it waits for the RV. If it can't find a broker yet (for example while the Mosquitto app is

@@ -1,5 +1,5 @@
 name: Stoner Control RV Controller Bridge
-version: "1.0.128"
+version: "1.0.129"
 slug: stoner-control
 description: >-
   Pairs with a RVMN101C control node over BLE and exposes lights,
@@ -39,6 +39,7 @@ schema:
   mqtt_password: password?
   mqtt_ssl: bool?
   ble_device_id: str?
+  node_reset_recovery: bool?
 startup: services
 boot: auto
 # Seconds Supervisor waits for the add-on to stop before it kills it: 10 to 300, default 10.

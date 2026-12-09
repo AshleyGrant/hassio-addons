@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.129
+
+- New **Reset Node** button, under the RV device's configuration entities, restarts your RV's control node over Bluetooth, as BMPRO Connect's Reset Node does. The node turns its lights and switched outputs off as it restarts; the add-on reconnects and, while it is your RV's Cloud gateway, puts your RV back as it was.
+- New option `node_reset_recovery`. Set it to `false` if you don't want the add-on to put your RV back after its control node resets. The add-on then only notes the reset in its log. Left unset, the add-on keeps putting your RV back, as before.
+
 ## 1.0.128
 
 - After an All Lights, water heater or generator auto-start command from the Cloud, the add-on now reads your RV again at once, so the Cloud and Home Assistant show the result sooner.
